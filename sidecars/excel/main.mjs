@@ -134,8 +134,11 @@ app.api('/api/files', async (data) => {
 
 app.api('/api/preview', async (data) => {
   try {
-    const filePath = expandHome((data.path || '').trim());
+    let filePath = expandHome((data.path || '').trim());
     if (!filePath) return { error: '请先选择或输入表格文件路径' };
+    if (!existsSync(filePath) && /%[0-9A-Fa-f]{2}/.test(filePath)) {
+      try { filePath = decodeURIComponent(filePath); } catch { /* ignore */ }
+    }
     if (!existsSync(filePath)) return { error: `找不到文件: ${filePath}` };
     const st = statSync(filePath);
     const args = [SCRIPT, '--file', filePath, '--max-rows', String(Number(data.maxRows) || 500)];

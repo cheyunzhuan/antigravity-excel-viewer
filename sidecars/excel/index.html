@@ -132,6 +132,7 @@
 
   .empty {
     margin: 48px 16px; text-align: center; color: var(--dim); line-height: 1.7;
+    overflow-wrap: anywhere; word-break: break-word;
   }
   .toast {
     position: fixed; bottom: 12px; right: 12px; z-index: 20;
@@ -231,7 +232,8 @@
       fileSelect.innerHTML = '<option value="">-- 选择工作区表格 (' + files.length + ') --</option>' +
         files.map((f) => `<option value="${esc(f.path)}">${esc(f.relPath)}</option>`).join('');
       if (currentPath) {
-        fileSelect.value = currentPath;
+        const matched = files.some((f) => f.path === currentPath);
+        fileSelect.value = matched ? currentPath : '';
       } else {
         // Auto-select the most recently modified file
         currentPath = files[0].path;
